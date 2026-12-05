@@ -1,0 +1,55 @@
+package com.example.cryptowallet_lab
+
+import com.squareup.moshi.Moshi
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.create
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
+
+interface CryptoService {
+    @GET("cryptos")
+    suspend fun getCryptos(): List<Crypto>
+
+    @GET("cryptos/{symbol}")
+    suspend fun getCrypto(@Path("symbol") symbol: String): Crypto
+
+    @GET("cryptos/search")
+    suspend fun searchCryptos(@Query("q") query: String): List<Crypto>
+
+    @POST("login")
+    suspend fun getSession(@Body credentials: Credentials): Session
+
+    @GET("wallet")
+    suspend fun getWallet(@Query("token") token: String): Wallet
+}
+
+object InternetAccess {
+    private const val BASE_URL = "http://192.168.1.54:5000/"
+    private val moshi = Moshi.Builder().build()
+    private val retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
+        .build()
+
+    val cryptoService: CryptoService =
+        retrofit.create(CryptoService::class.java)
+}
+
+class FlaskCryptoRepository(
+    private val service: CryptoService
+) : CryptoRepository {
+    override suspend fun getAllCryptos(): List<Crypto> =
+        service.getCryptos()
+
+    override suspend fun getCryptoBySymbol(symbol: String): Crypto = service.getCrypto(symbol)
+    override suspend fun searchCrypto(query: String): List<Crypto> = service.searchCryptos(query)
+
+    override suspend fun getSession(username: String, password: String): Session =
+        service.getSession(Credentials(username, password))
+
+    override suspend fun getWallet(token: String): Wallet = service.getWallet(token)
+}
