@@ -80,7 +80,7 @@ class LoginViewModel(
                     }
                 )
 
-                onFailure(uiState.errorMessage!!) // Lo setto subito sopra
+//                onFailure(uiState.errorMessage!!) // Lo setto subito sopra
             } catch (e: IOException) {
                 Log.e(DEBUG_LOG_TAG, "errore IOException", e)
                 uiState = uiState.copy(

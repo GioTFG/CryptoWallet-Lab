@@ -57,6 +57,30 @@ fun CryptoWalletApp(
     repo: CryptoRepository,
     modifier: Modifier = Modifier,
 ) {
+    val errorScreenViewModel = viewModel<ErrorScreenViewModel>(factory = viewModelFactory {
+        initializer {
+            ErrorScreenViewModel(
+                startingMessage = vm.uiState.errorMessage,
+                onNullError = vm::onErrorRead,
+            )
+        }
+    })
+
+    val loginViewModel = viewModel<LoginViewModel>(
+        factory = viewModelFactory {
+            initializer {
+                LoginViewModel(
+                    repo,
+                    vm::onSucceededLogin,
+                    { message ->
+                        vm.onConnectionError(
+                            message, errorScreenViewModel::onErrorChange
+                        )
+                    }
+                )
+            }
+        }
+    )
 
 
     Box {
@@ -66,16 +90,7 @@ fun CryptoWalletApp(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .fillMaxSize(),
-                    vm = viewModel(
-                        factory = viewModelFactory {
-                            initializer {
-                                LoginViewModel(
-                                    repo,
-                                    { _, _ -> },
-                                    { _ -> })
-                            }
-                        }
-                    )
+                    vm = loginViewModel
                 )
             }
 
@@ -104,7 +119,11 @@ fun CryptoWalletApp(
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
-                ) { Text("WIP: Schermo errore") }
+                ) {
+                    ErrorScreen(
+                        vm = errorScreenViewModel
+                    )
+                }
             }
 
         }
