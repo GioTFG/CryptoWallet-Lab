@@ -1,17 +1,27 @@
 package com.example.cryptowallet_lab
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cryptowallet_lab.ui.theme.CryptoWalletLabTheme
@@ -29,17 +39,19 @@ class LoginViewModel(
     val onSuccess: (username: String, token: String) -> Unit,
     val onFailure: (errorMessage: String) -> Unit,
 ) : ViewModel() {
-    var uiState = LoginUiState()
+    var uiState by mutableStateOf(LoginUiState())
         private set
     var token: String? = null
 
     fun onLogin(username: String, password: String) {
+        Log.d(DEBUG_LOG_TAG, "Partito onLogin")
         viewModelScope.launch {
             uiState = uiState.copy(loading = true, errorMessage = null)
             try {
                 val session = repo.getSession(username, password)
                 when (session) {
                     null -> {
+                        Log.d(DEBUG_LOG_TAG, "Sessione nulla")
                         uiState = uiState.copy(
                             loading = false,
                             errorMessage = "Server responded with empty session"
@@ -48,6 +60,7 @@ class LoginViewModel(
                     }
 
                     else -> {
+                        Log.d(DEBUG_LOG_TAG, "Login con successo")
                         uiState = uiState.copy(
                             loading = false,
                             errorMessage = null,
@@ -57,6 +70,7 @@ class LoginViewModel(
                     }
                 }
             } catch (e: HttpException) {
+                Log.e(DEBUG_LOG_TAG, "errore HttpException: ", e)
                 uiState = uiState.copy(
                     loading = false,
                     errorMessage = when (e.code()) {
@@ -68,6 +82,7 @@ class LoginViewModel(
 
                 onFailure(uiState.errorMessage!!) // Lo setto subito sopra
             } catch (e: IOException) {
+                Log.e(DEBUG_LOG_TAG, "errore IOException", e)
                 uiState = uiState.copy(
                     loading = false,
                     errorMessage = "Could not connect to server. Is it running?",
@@ -79,9 +94,10 @@ class LoginViewModel(
 }
 
 @Composable
-fun LoginScreen( //TODO: Implementa view model. Crea coso caricamento
+fun LoginScreen(
+    //TODO: Implementa view model. Crea coso caricamento
     modifier: Modifier = Modifier,
-    onLogin: (String, String) -> Unit,
+    vm: LoginViewModel,
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -98,31 +114,39 @@ fun LoginScreen( //TODO: Implementa view model. Crea coso caricamento
             label = { Text("Username") },
             lineLimits = TextFieldLineLimits.SingleLine,
         )
-        OutlinedTextField(
+        OutlinedSecureTextField(
             state = passwordState,
             label = { Text("Password") },
-            lineLimits = TextFieldLineLimits.SingleLine,
+//            lineLimits = TextFieldLineLimits.SingleLine,
         )
+        Spacer(Modifier.size(12.dp))
         ElevatedButton(
             onClick = {
-                onLogin(
+                vm.onLogin(
                     usernameState.text.toString().trim(),
                     passwordState.text.toString().trim()
                 )
             },
-            enabled = usernameState.text.isNotBlank() && passwordState.text.isNotBlank(),
+            enabled = usernameState.text.isNotBlank() && passwordState.text.isNotBlank() && !vm.uiState.loading,
         ) { Text("Login") }
-    }
-}
+        Spacer(Modifier.size(24.dp))
 
-
-@Preview(showBackground = true)
-@Composable
-fun LoginScreenPreview() {
-    CryptoWalletLabTheme {
-        LoginScreen(
-            modifier = Modifier.fillMaxSize(),
-            onLogin = { _, _ -> }
+        if (vm.uiState.loading) CircularProgressIndicator()
+        if (vm.uiState.errorMessage != null) Text(
+            vm.uiState.errorMessage!!,
+            color = MaterialTheme.colorScheme.error
         )
     }
 }
+
+
+//@Preview(showBackground = true)
+//@Composable
+//fun LoginScreenPreview() {
+//    CryptoWalletLabTheme {
+//        LoginScreen(
+//            modifier = Modifier.fillMaxSize(),
+//            onLogin = { _, _ -> },
+//        )
+//    }
+//}

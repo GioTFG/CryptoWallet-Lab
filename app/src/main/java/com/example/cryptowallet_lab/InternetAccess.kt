@@ -27,8 +27,15 @@ interface CryptoService {
     suspend fun getWallet(@Query("token") token: String): Wallet
 }
 
+//TODO: Vedi perché non parte la connessione anche se va da browser
+//      potrebbe essere per i permessi nel manifest per le cose
+//      http plaintext.
 object InternetAccess {
-    private const val BASE_URL = "http://192.168.1.54:5000/"
+    private const val BASE_URL = "http://127.0.0.1:5000/" // Funziona perché ho fatto port forwarding con
+                                                          // adb reverse tcp:5000 tcp:5000
+                                                          // dato che con 10.0.2.2 non andava
+                                                          // Per tornare a condizioni di prima
+                                                          // adb reverse --remove tcp:5000
     private val moshi = Moshi.Builder().build()
     private val retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)

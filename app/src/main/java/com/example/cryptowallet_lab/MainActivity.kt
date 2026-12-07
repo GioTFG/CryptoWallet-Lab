@@ -21,7 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.cryptowallet_lab.ui.theme.CryptoWalletLabTheme
+
+const val DEBUG_LOG_TAG = "GioDebug"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,10 +46,23 @@ class MainActivity : ComponentActivity() {
 fun CryptoWalletApp(
     modifier: Modifier = Modifier,
 ) {
+    val cryptoRepo: FlaskCryptoRepository = FlaskCryptoRepository(InternetAccess.cryptoService)
+
     Box {
         LoginScreen(
-            modifier = Modifier.align(Alignment.Center).fillMaxSize(),
-            onLogin = { _, _ -> },
+            modifier = Modifier
+                .align(Alignment.Center)
+                .fillMaxSize(),
+            vm = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        LoginViewModel(
+                            cryptoRepo,
+                            { _, _ -> },
+                            { _ -> })
+                    }
+                }
+            )
         )
     }
 }
