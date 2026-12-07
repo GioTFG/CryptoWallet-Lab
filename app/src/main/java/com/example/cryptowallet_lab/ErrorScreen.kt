@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,8 +41,8 @@ class ErrorScreenViewModel(
 
 @Composable
 fun ErrorScreen(
-    vm: ErrorScreenViewModel = ErrorScreenViewModel {},
     modifier: Modifier = Modifier,
+    vm: ErrorScreenViewModel = ErrorScreenViewModel {},
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -68,7 +67,7 @@ fun ErrorScreen(
 @Composable
 fun ErrorScreenPreview() {
     ErrorScreen(
-        viewModel(
+        vm = viewModel(
             factory =
                 viewModelFactory {
                     initializer {
