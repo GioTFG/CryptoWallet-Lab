@@ -9,9 +9,12 @@ package com.example.cryptowallet_lab
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -35,7 +38,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             CryptoWalletLabTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    CryptoWalletApp(modifier = Modifier.padding(innerPadding))
+
+                    val vm: GeneralViewModel =
+                        viewModel(factory = viewModelFactory { initializer { GeneralViewModel() } })
+                    val cryptoRepo: FlaskCryptoRepository =
+                        FlaskCryptoRepository(InternetAccess.cryptoService)
+
+                    CryptoWalletApp(vm, cryptoRepo, modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -44,33 +53,60 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun CryptoWalletApp(
+    vm: GeneralViewModel,
+    repo: CryptoRepository,
     modifier: Modifier = Modifier,
 ) {
-    val cryptoRepo: FlaskCryptoRepository = FlaskCryptoRepository(InternetAccess.cryptoService)
+
 
     Box {
-        LoginScreen(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxSize(),
-            vm = viewModel(
-                factory = viewModelFactory {
-                    initializer {
-                        LoginViewModel(
-                            cryptoRepo,
-                            { _, _ -> },
-                            { _ -> })
-                    }
-                }
-            )
-        )
-    }
-}
+        when (vm.uiState.screen) {
+            Screen.LOGIN -> {
+                LoginScreen(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxSize(),
+                    vm = viewModel(
+                        factory = viewModelFactory {
+                            initializer {
+                                LoginViewModel(
+                                    repo,
+                                    { _, _ -> },
+                                    { _ -> })
+                            }
+                        }
+                    )
+                )
+            }
 
-@Preview(showBackground = true)
-@Composable
-fun AppPreview() {
-    CryptoWalletLabTheme {
-        CryptoWalletApp()
+            Screen.WALLET -> {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) { Text("WIP: Schermo wallet") }
+            }
+
+            Screen.CRYPTO_DETAILS -> {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) { Text("WIP: Schermo crypto details") }
+            }
+
+            Screen.MARKET -> {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) { Text("WIP: Schermo market") }
+            }
+
+            Screen.ERROR -> {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) { Text("WIP: Schermo errore") }
+            }
+
+        }
     }
 }
