@@ -49,7 +49,7 @@ fun ErrorScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxSize(),
     ) {
-        Text("Errore", style = Typography.headlineLarge)
+        Text("Error", style = Typography.headlineLarge)
         Spacer(Modifier.size(12.dp))
         if (vm.uiState.errorMessage != null)
             Text(
