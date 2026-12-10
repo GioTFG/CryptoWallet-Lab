@@ -8,6 +8,7 @@
 package com.example.cryptowallet_lab
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -82,6 +83,19 @@ fun CryptoWalletApp(
         }
     )
 
+    val walletScreenViewModel = viewModel<WalletViewModel>(factory = viewModelFactory {
+        initializer {
+            WalletViewModel(
+                repo = repo,
+                onSuccess = { token -> Log.i(DEBUG_LOG_TAG, "Wallet per $token caricato con successo") },
+                onFailure = { errorMessage ->
+                    vm.onConnectionError(
+                        errorMessage, errorScreenViewModel::onErrorChange
+                    )
+                }
+            )
+        }
+    })
 
     Box {
         when (vm.uiState.screen) {
@@ -98,7 +112,15 @@ fun CryptoWalletApp(
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
-                ) { Text("WIP: Schermo wallet") }
+                ) {
+//                  Text("WIP: Schermo wallet")
+                    WalletScreen(
+                        vm = walletScreenViewModel,
+                        modifier = Modifier
+//                            .align(Alignment.Center)
+                            .fillMaxSize(),
+                    )
+                }
             }
 
             Screen.CRYPTO_DETAILS -> {

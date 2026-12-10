@@ -95,7 +95,6 @@ class LoginViewModel(
 
 @Composable
 fun LoginScreen(
-    //TODO: Implementa view model. Crea coso caricamento
     modifier: Modifier = Modifier,
     vm: LoginViewModel,
 ) {
