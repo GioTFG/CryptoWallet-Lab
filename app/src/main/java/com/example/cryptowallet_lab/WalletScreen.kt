@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +32,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 
+//TODO: Cambia stato per fare enum class
 data class WalletUiState(
     val username: String? = null,
     val token: String? = null,
@@ -124,7 +127,7 @@ fun WalletScreen(
                         onClick = { vm.getWallet(token) },
                     ) { Text("Refresh") }
                 }
-                Spacer(Modifier.weight(0.3f))
+                Spacer(Modifier.weight(0.2f))
                 Card (modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()) {
@@ -141,16 +144,26 @@ fun WalletScreen(
                                     " - Cash: $${vm.uiState.wallet?.cash ?: "Not loaded"}"
                         )
                     }
-                }
-                Column(
-                    verticalArrangement = Arrangement.Center,
+                } //TODO: Gestire schermata "impossibile" di Wallet not loaded
+
+                Spacer(Modifier.size(12.dp))
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(4f)
                 ) {
+                    when { //TODO: Togli il !! poi
+                        vm.uiState.wallet == null -> {}
+                        vm.uiState.wallet!!.holdings.isEmpty() ->
+                            item { EmptyWalletMessage(Modifier.fillParentMaxSize()) }
+                        else -> item {
+                            for (h in vm.uiState.wallet!!.holdings)
+                                HoldingCard(h)
+                        }
+                    }
                 }
             }
         }
-
-
     }
 }
