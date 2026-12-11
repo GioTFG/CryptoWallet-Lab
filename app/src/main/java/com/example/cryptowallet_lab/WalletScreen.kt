@@ -3,12 +3,19 @@ package com.example.cryptowallet_lab
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,7 +43,7 @@ class WalletViewModel(
     val onSuccess: (token: String) -> Unit,
     val onFailure: (errorMessage: String) -> Unit,
 ) : ViewModel() {
-    var uiState = WalletUiState()
+    var uiState: WalletUiState by mutableStateOf(WalletUiState())
         private set
 
     fun getWallet(token: String) {
@@ -66,44 +73,73 @@ class WalletViewModel(
                 )
                 onFailure(uiState.errorMessage!!)
                 Log.e(DEBUG_LOG_TAG, "WalletVM: Connection error on loading wallet")
+            } catch (e: Exception) {
+                Log.e(DEBUG_LOG_TAG, "Errore inatteso caricando il wallet", e)
+                throw e // diagnostica temporanea
             }
         }
     }
 }
 
-//TODO: Trova un modo per chiamare getWallet dopo il login al caricamento della schermata
-
 @Composable
 fun WalletScreen(
+    token: String,
     modifier: Modifier,
     vm: WalletViewModel,
 ) {
+
+    // LaunchedEffect l'ho cercato su internet perché non mi venivano in mente
+    // altri modi per far partire getWallet nel WalletVM dall'esterno.
+    // Ciò che c'è qui dentro viene eseguito alla prima composizione della
+    // schermata e poi solo se cambia il parametro passato.
+    LaunchedEffect(token) {
+        vm.getWallet(token)
+    }
+
     Column(
-        modifier.fillMaxSize().padding(10.dp),
+        Modifier.padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        when(vm.uiState.loading) {
+        when (vm.uiState.loading) {
             true -> {
                 LoadingBox(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    "Loading wallet..."
                 )
             }
+
             false -> {
-                Text(
-                    "Your wallet",
-                    style = Typography.titleLarge,
+                Row(
+                    modifier = Modifier.weight(0.3f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        "Your wallet",
+                        style = Typography.titleLarge,
 //            color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(0.3f)
-                )
-                Card(modifier = Modifier.weight(1f).fillMaxSize()) {
+                        modifier = Modifier.weight(0.3f)
+                    )
+                    Button(
+                        onClick = { vm.getWallet(token) },
+                    ) { Text("Refresh") }
+                }
+                Spacer(Modifier.weight(0.3f))
+                Card (modifier = Modifier
+                    .weight(1f)
+                    .fillMaxSize()) {
                     Column(
                         modifier = modifier.padding(10.dp),
                     ) {
                         Text("Net Worth", style = Typography.titleMedium)
-                        Text("$${vm.uiState.wallet?.netWorth ?: "Not loaded"}",
-                            style = Typography.headlineLarge)
-                        Text("Cryptos: $${vm.uiState.wallet?.totalValue ?: "Not loaded" }" +
-                                " - Cash: $${vm.uiState.wallet?.cash ?: "Not loaded" }")
+                        Text(
+                            "$${vm.uiState.wallet?.netWorth ?: "Not loaded"}",
+                            style = Typography.headlineLarge
+                        )
+                        Text(
+                            "Cryptos: $${vm.uiState.wallet?.totalValue ?: "Not loaded"}" +
+                                    " - Cash: $${vm.uiState.wallet?.cash ?: "Not loaded"}"
+                        )
                     }
                 }
                 Column(
@@ -117,19 +153,4 @@ fun WalletScreen(
 
 
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun WalletScreenPreview() {
-    WalletScreen(
-        modifier = Modifier.fillMaxSize(),
-        viewModel<WalletViewModel>(factory = viewModelFactory { initializer {
-            WalletViewModel(
-                repo = TestCryptoRepository(),
-                onSuccess = { _ -> },
-                onFailure = { _ -> }
-            )
-        } })
-    )
 }

@@ -8,9 +8,7 @@
 package com.example.cryptowallet_lab
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -23,8 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -36,14 +32,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val cryptoRepo: FlaskCryptoRepository =
+            FlaskCryptoRepository(InternetAccess.cryptoService)
         setContent {
             CryptoWalletLabTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 
                     val vm: GeneralViewModel =
                         viewModel(factory = viewModelFactory { initializer { GeneralViewModel() } })
-                    val cryptoRepo: FlaskCryptoRepository =
-                        FlaskCryptoRepository(InternetAccess.cryptoService)
+
 
                     CryptoWalletApp(vm, cryptoRepo, modifier = Modifier.padding(innerPadding))
                 }
@@ -87,7 +85,7 @@ fun CryptoWalletApp(
         initializer {
             WalletViewModel(
                 repo = repo,
-                onSuccess = { token -> Log.i(DEBUG_LOG_TAG, "Wallet per $token caricato con successo") },
+                onSuccess = { },
                 onFailure = { errorMessage ->
                     vm.onConnectionError(
                         errorMessage, errorScreenViewModel::onErrorChange
@@ -109,16 +107,25 @@ fun CryptoWalletApp(
             }
 
             Screen.WALLET -> {
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                val token = vm.uiState.token
+                if (token != null) {
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
 //                  Text("WIP: Schermo wallet")
-                    WalletScreen(
-                        vm = walletScreenViewModel,
-                        modifier = Modifier
+                        WalletScreen(
+                            token = token,
+                            vm = walletScreenViewModel,
+                            modifier = Modifier
 //                            .align(Alignment.Center)
-                            .fillMaxSize(),
+                                .fillMaxSize(),
+                        )
+                    }
+                } else {
+                    vm.onConnectionError(
+                        "Missing token for wallet loading",
+                        errorScreenViewModel::onErrorChange
                     )
                 }
             }

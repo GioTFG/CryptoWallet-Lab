@@ -34,10 +34,19 @@ data class Crypto(
 )
 
 @JsonClass(generateAdapter = true)
+data class Holding(
+    val symbol: String,
+    val name: String,
+    val amount: Double,
+    val price: Double,
+    val value: Double,
+)
+
+@JsonClass(generateAdapter = true)
 data class Wallet(
     val user: User,
     val cash: Double,
-    val holdings: List<Crypto>,
+    val holdings: List<Holding>,
     @Json(name = "total_value") val totalValue: Double,
     @Json(name = "net_worth") val netWorth: Double,
     @Json(name = "updated_at") val updatedAt: String,
