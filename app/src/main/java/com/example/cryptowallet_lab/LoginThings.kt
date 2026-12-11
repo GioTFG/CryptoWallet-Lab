@@ -20,11 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.cryptowallet_lab.ui.theme.CryptoWalletLabTheme
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -36,14 +34,17 @@ data class LoginUiState(
 
 class LoginViewModel(
     val repo: CryptoRepository,
-    val onSuccess: (username: String, token: String) -> Unit,
-    val onFailure: (errorMessage: String) -> Unit,
 ) : ViewModel() {
     var uiState by mutableStateOf(LoginUiState())
         private set
     var token: String? = null
 
-    fun onLogin(username: String, password: String) {
+    fun onLogin(
+        username: String,
+        password: String,
+        onSuccess: (username: String, token: String) -> Unit,
+        onFailure: (errorMessage: String) -> Unit
+    ) {
         Log.d(DEBUG_LOG_TAG, "Partito onLogin")
         viewModelScope.launch {
             uiState = uiState.copy(loading = true, errorMessage = null)
@@ -97,6 +98,8 @@ class LoginViewModel(
 fun LoginScreen(
     modifier: Modifier = Modifier,
     vm: LoginViewModel,
+    onSuccessfulLogin: (username: String, token: String) -> Unit,
+    onFailureLogin: (errorMessage: String) -> Unit,
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
@@ -123,7 +126,9 @@ fun LoginScreen(
             onClick = {
                 vm.onLogin(
                     usernameState.text.toString().trim(),
-                    passwordState.text.toString().trim()
+                    passwordState.text.toString().trim(),
+                    onSuccessfulLogin,
+                    onFailureLogin,
                 )
             },
             enabled = usernameState.text.isNotBlank() && passwordState.text.isNotBlank() && !vm.uiState.loading,

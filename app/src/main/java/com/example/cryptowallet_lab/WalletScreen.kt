@@ -90,15 +90,6 @@ fun WalletScreen(
     modifier: Modifier,
     vm: WalletViewModel,
 ) {
-
-    // LaunchedEffect l'ho cercato su internet perché non mi venivano in mente
-    // altri modi per far partire getWallet nel WalletVM dall'esterno.
-    // Ciò che c'è qui dentro viene eseguito alla prima composizione della
-    // schermata e poi solo se cambia il parametro passato.
-    LaunchedEffect(token) {
-        vm.getWallet(token)
-    }
-
     Column(
         Modifier.padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -153,7 +144,7 @@ fun WalletScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(4f)
                 ) {
-                    when { //TODO: Togli il !! poi
+                    when {
                         vm.uiState.wallet == null -> {}
                         vm.uiState.wallet!!.holdings.isEmpty() ->
                             item { EmptyWalletMessage(Modifier.fillParentMaxSize()) }

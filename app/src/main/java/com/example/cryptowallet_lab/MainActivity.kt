@@ -66,19 +66,7 @@ fun CryptoWalletApp(
     })
 
     val loginViewModel = viewModel<LoginViewModel>(
-        factory = viewModelFactory {
-            initializer {
-                LoginViewModel(
-                    repo,
-                    vm::onSucceededLogin,
-                    { message ->
-                        vm.onConnectionError(
-                            message, errorScreenViewModel::onErrorChange
-                        )
-                    }
-                )
-            }
-        }
+        factory = viewModelFactory { initializer { LoginViewModel(repo) } }
     )
 
     val walletScreenViewModel = viewModel<WalletViewModel>(factory = viewModelFactory {
@@ -102,7 +90,14 @@ fun CryptoWalletApp(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .fillMaxSize(),
-                    vm = loginViewModel
+                    vm = loginViewModel,
+                    onSuccessfulLogin = { username, token ->
+                        vm.onSucceededLogin(username, token)
+                        walletScreenViewModel.getWallet(token)
+                    },
+                    onFailureLogin = { errorMessage ->
+                        vm.onConnectionError(errorMessage, errorScreenViewModel::onErrorChange)
+                    }
                 )
             }
 
