@@ -64,7 +64,9 @@ fun MarketScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ScreenTopBar(
-            "Market", "Refresh", { vm.getCryptoInfo(onError) },
+            "Market", "Refresh",
+            { vm.getCryptoInfo(onError) },
+            onBackClick,
             Modifier.fillMaxWidth()
         )
         when (vm.uiState.loading) {

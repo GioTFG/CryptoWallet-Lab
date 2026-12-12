@@ -117,9 +117,9 @@ fun WalletScreen(
 
             false -> {
                 ScreenTopBar(
-                    "Your wallet",
-                    "Logout",
-                    onLogoutClick,
+                    labelText = "Your wallet",
+                    buttonText = "Logout",
+                    onButtonClick = onLogoutClick, onBackClick = null,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.weight(0.2f))

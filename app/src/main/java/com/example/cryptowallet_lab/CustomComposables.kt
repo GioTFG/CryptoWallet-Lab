@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -52,6 +53,7 @@ fun ScreenTopBar( //TODO Implementa tasto back
     labelText: String,
     buttonText: String,
     onButtonClick: () -> Unit,
+    onBackClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     Row(
@@ -61,6 +63,12 @@ fun ScreenTopBar( //TODO Implementa tasto back
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (onBackClick != null)
+            Button(onBackClick) {
+                Text("←", textAlign = TextAlign.Center, style = Typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
         Text(labelText, style = Typography.titleLarge, fontWeight = FontWeight.Bold)
         Button(
             onClick = onButtonClick,
@@ -188,7 +196,7 @@ fun HoldingCardPreview() {
 @Preview(showBackground = true)
 @Composable
 fun ScreenTopBarPreview() {
-    ScreenTopBar("Prova", "Tasto", {}, Modifier.fillMaxWidth())
+    ScreenTopBar("Prova", "Tasto", {}, {}, Modifier.fillMaxWidth())
 }
 
 @Preview(showBackground = true)
