@@ -131,7 +131,7 @@ fun CryptoWalletApp(
                         onLogoutClick = vm::onLogout,
                         onMarketClick = {
                             marketViewModel.getCryptoInfo { e ->
-                                vm.onConnectionError(e.toString(), {})
+                                vm.onConnectionError("Connection lost.", errorScreenViewModel::onErrorChange)
                             }
                             vm.onGoMarket()
                         },
@@ -165,8 +165,8 @@ fun CryptoWalletApp(
                     MarketScreen(
                         onBackClick = vm::onGoBack,
                         onCryptoClick = {},
-                        onError = { e ->
-                            vm.onConnectionError(e.toString(), {})
+                        onError = { errorMessage ->
+                            vm.onConnectionError(errorMessage, errorScreenViewModel::onErrorChange)
                         },
                         vm = marketViewModel,
                         modifier = Modifier

@@ -33,7 +33,7 @@ class MarketViewModel(val repo: CryptoRepository) : ViewModel() {
         private set
 
     fun getCryptoInfo(
-        onFailure: (e: Exception) -> Unit,
+        onFailure: (e: String) -> Unit,
     ): List<Crypto>? {
         var cryptos: List<Crypto>? = null
         viewModelScope.launch {
@@ -43,7 +43,7 @@ class MarketViewModel(val repo: CryptoRepository) : ViewModel() {
                 uiState = uiState.copy(loading = false, cryptos = cryptos)
             } catch (e: Exception) {
                 uiState = uiState.copy(loading = false)
-                onFailure(e)
+                onFailure("Connection lost.")
             }
         }
 
@@ -55,7 +55,7 @@ class MarketViewModel(val repo: CryptoRepository) : ViewModel() {
 fun MarketScreen(
     onBackClick: () -> Unit,
     onCryptoClick: (Crypto) -> Unit,
-    onError: (e: Exception) -> Unit,
+    onError: (e: String) -> Unit,
     vm: MarketViewModel,
     modifier: Modifier
 ) {
