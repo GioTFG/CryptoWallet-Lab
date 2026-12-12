@@ -14,8 +14,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,13 +40,20 @@ class MainActivity : ComponentActivity() {
             FlaskCryptoRepository(InternetAccess.cryptoService)
         setContent {
             CryptoWalletLabTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                ) { innerPadding ->
 
                     val vm: GeneralViewModel =
                         viewModel(factory = viewModelFactory { initializer { GeneralViewModel() } })
 
 
-                    CryptoWalletApp(vm, cryptoRepo, modifier = Modifier.padding(innerPadding))
+                    CryptoWalletApp(
+                        vm,
+                        cryptoRepo,
+                        modifier = Modifier
+                            .padding(innerPadding)
+                    )
                 }
             }
         }
@@ -83,7 +93,7 @@ fun CryptoWalletApp(
         }
     })
 
-    Box {
+    Box(modifier = modifier) {
         when (vm.uiState.screen) {
             Screen.LOGIN -> {
                 LoginScreen(
@@ -104,19 +114,19 @@ fun CryptoWalletApp(
             Screen.WALLET -> {
                 val token = vm.uiState.token
                 if (token != null) {
-                    Column(
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+//                    Column(
+//                        verticalArrangement = Arrangement.Center,
+//                        horizontalAlignment = Alignment.CenterHorizontally
+//                    ) {
 //                  Text("WIP: Schermo wallet")
-                        WalletScreen(
-                            token = token,
-                            vm = walletScreenViewModel,
-                            modifier = Modifier
+                    WalletScreen(
+                        token = token,
+                        vm = walletScreenViewModel,
+                        modifier = Modifier
 //                            .align(Alignment.Center)
-                                .fillMaxSize(),
-                        )
-                    }
+                            .fillMaxSize(),
+                    )
+//                    }
                 } else {
                     vm.onConnectionError(
                         "Missing token for wallet loading",

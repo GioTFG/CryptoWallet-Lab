@@ -1,6 +1,7 @@
 package com.example.cryptowallet_lab
 
 import android.util.Log
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,7 +92,7 @@ fun WalletScreen(
     vm: WalletViewModel,
 ) {
     Column(
-        Modifier.padding(20.dp),
+        modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         when (vm.uiState.loading) {
@@ -104,7 +105,7 @@ fun WalletScreen(
 
             false -> {
                 Row(
-                    modifier = Modifier.weight(0.3f),
+                    modifier = Modifier.weight(0.3f).background(color = MaterialTheme.colorScheme.onPrimaryContainer),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
