@@ -48,6 +48,10 @@ class WalletViewModel(
         private set
 
     fun getWallet(token: String) {
+        // Ho fatto dei giri enormi e mi sono accorto solo ora che potevo
+        // semplicemente far restituire il wallet qui senza averlo nella ui state.
+        // Non modifico per tenere traccia del mio errore se e quando in futuro riprenderò
+        // questo codice, per non ripeterlo.
         viewModelScope.launch {
             uiState = uiState.copy(loading = true)
             Log.d(DEBUG_LOG_TAG, "WalletVM: Loading wallet...")

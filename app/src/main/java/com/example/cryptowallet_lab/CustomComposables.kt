@@ -17,10 +17,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.cryptowallet_lab.ui.theme.CryptoWalletLabTheme
 import com.example.cryptowallet_lab.ui.theme.Typography
 import java.util.Locale
 
@@ -42,6 +44,65 @@ fun LoadingBox(
             message, style = Typography.bodyLarge,
             modifier = Modifier, textAlign = TextAlign.Center
         )
+    }
+}
+
+@Composable
+fun ScreenTopBar( //TODO Implementa tasto back
+    labelText: String,
+    buttonText: String,
+    onButtonClick: () -> Unit,
+    modifier: Modifier,
+) {
+    Row(
+        modifier = modifier
+            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(labelText, style = Typography.titleLarge, fontWeight = FontWeight.Bold)
+        Button(
+            onClick = onButtonClick,
+        ) { Text(buttonText) }
+    }
+}
+
+@Composable
+fun CryptoInfoCard(
+    crypto: Crypto,
+    modifier: Modifier,
+) {
+    Card(
+        modifier = modifier
+            .padding(5.dp)
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, top = 10.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(crypto.name, style = Typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Text("$${crypto.price}", style = Typography.headlineLarge, fontWeight = FontWeight.Bold)
+        }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, bottom = 10.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(crypto.symbol, style = Typography.headlineMedium)
+            Text(
+                "${crypto.changePercent}%", style = Typography.headlineLarge,
+                fontWeight = FontWeight.Bold, color = when {
+                    crypto.changePercent <= 0 -> Color(255, 50, 50)
+                    else -> Color(red = 20, green = 200, blue = 20)
+                }
+            )
+        }
     }
 }
 
@@ -105,27 +166,6 @@ fun HoldingCard(
     }
 }
 
-@Composable
-fun ScreenTopBar(
-    labelText: String,
-    buttonText: String,
-    onButtonClick: () -> Unit,
-    modifier: Modifier,
-) {
-    Row(
-        modifier = modifier
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(labelText)
-        Button(
-            onClick = onButtonClick,
-        ) { Text(buttonText) }
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 fun LoadingBoxPreview(
@@ -149,4 +189,18 @@ fun HoldingCardPreview() {
 @Composable
 fun ScreenTopBarPreview() {
     ScreenTopBar("Prova", "Tasto", {}, Modifier.fillMaxWidth())
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CryptoInfoCardPreview() {
+    CryptoWalletLabTheme() {
+        CryptoInfoCard(
+            Crypto(
+                "BTC", "Bitcoin", 10000.0, -0.5,
+                "https://www.wikipedia.org/wiki/Bitcoin", "2026-12-12T13:39:20Z"
+            ),
+            Modifier.fillMaxWidth()
+        )
+    }
 }
