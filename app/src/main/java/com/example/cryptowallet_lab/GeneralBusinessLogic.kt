@@ -47,6 +47,22 @@ class GeneralViewModel : ViewModel() {
     fun resetUiState() {
         uiState = GeneralUiState()
     }
+
+    fun onGoMarket() {
+        uiState = uiState.copy(
+            screen = Screen.MARKET
+        )
+    }
+
+    fun onGoBack() {
+        when (uiState.screen) {
+            Screen.LOGIN -> {}
+            Screen.WALLET -> resetUiState()
+            Screen.MARKET -> uiState = uiState.copy(screen = Screen.WALLET)
+            Screen.ERROR -> onErrorRead()
+            Screen.CRYPTO_DETAILS -> uiState = uiState.copy(screen = Screen.MARKET)
+        }
+    }
 }
 
 interface CryptoRepository {

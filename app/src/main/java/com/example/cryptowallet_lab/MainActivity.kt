@@ -9,6 +9,7 @@ package com.example.cryptowallet_lab
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +94,10 @@ fun CryptoWalletApp(
         }
     })
 
+    val marketViewModel = viewModel<MarketViewModel>(
+        factory = viewModelFactory { initializer { MarketViewModel(repo = repo) } }
+    )
+
     Box(modifier = modifier) {
         when (vm.uiState.screen) {
             Screen.LOGIN -> {
@@ -112,6 +117,7 @@ fun CryptoWalletApp(
             }
 
             Screen.WALLET -> {
+                BackHandler { vm.onGoBack() }
                 val token = vm.uiState.token
                 if (token != null) {
 //                    Column(
@@ -123,7 +129,12 @@ fun CryptoWalletApp(
                         token = token,
                         vm = walletScreenViewModel,
                         onLogoutClick = vm::onLogout,
-                        onMarketClick = {},
+                        onMarketClick = {
+                            marketViewModel.getCryptoInfo { e ->
+                                vm.onConnectionError(e.toString(), {})
+                            }
+                            vm.onGoMarket()
+                        },
                         modifier = Modifier
 //                            .align(Alignment.Center)
                             .fillMaxSize(),
@@ -138,6 +149,7 @@ fun CryptoWalletApp(
             }
 
             Screen.CRYPTO_DETAILS -> {
+                BackHandler { vm.onGoBack() }
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -145,13 +157,25 @@ fun CryptoWalletApp(
             }
 
             Screen.MARKET -> {
+                BackHandler { vm.onGoBack() }
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
-                ) { Text("WIP: Schermo market") }
+                ) {
+                    MarketScreen(
+                        onBackClick = vm::onGoBack,
+                        onCryptoClick = {},
+                        onError = { e ->
+                            vm.onConnectionError(e.toString(), {})
+                        },
+                        vm = marketViewModel,
+                        modifier = Modifier
+                    )
+                }
             }
 
             Screen.ERROR -> {
+                BackHandler { vm.onGoBack() }
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally

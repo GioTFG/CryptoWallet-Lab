@@ -100,7 +100,7 @@ fun WalletScreen(
     token: String,
     vm: WalletViewModel,
     onLogoutClick: () -> Unit,
-    onMarketClick: (token: String) -> Unit,
+    onMarketClick: () -> Unit,
     modifier: Modifier,
 ) {
     Column(
@@ -172,7 +172,7 @@ fun WalletScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     Button(
-                        onClick = { onMarketClick(token) }
+                        onClick = onMarketClick
                     ) { Text("Market") }
                     Button(
                         onClick = { vm.getWallet(token) }

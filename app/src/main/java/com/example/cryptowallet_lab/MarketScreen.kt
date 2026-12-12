@@ -25,8 +25,8 @@ import java.io.IOException
 
 data class MarketUiState(
     val loading: Boolean = false,
-
-    )
+    val cryptos: List<Crypto> = listOf()
+)
 
 class MarketViewModel(val repo: CryptoRepository) : ViewModel() {
     var uiState by mutableStateOf(MarketUiState())
@@ -36,15 +36,15 @@ class MarketViewModel(val repo: CryptoRepository) : ViewModel() {
         onFailure: (e: Exception) -> Unit,
     ): List<Crypto>? {
         var cryptos: List<Crypto>? = null
-        try {
-            viewModelScope.launch {
-                uiState = uiState.copy(loading = true)
+        viewModelScope.launch {
+            uiState = uiState.copy(loading = true)
+            try {
                 cryptos = repo.getAllCryptos()
+                uiState = uiState.copy(loading = false, cryptos = cryptos)
+            } catch (e: Exception) {
                 uiState = uiState.copy(loading = false)
+                onFailure(e)
             }
-        } catch (e: Exception) {
-            uiState = uiState.copy(loading = false)
-            onFailure(e)
         }
 
         return cryptos
@@ -74,9 +74,8 @@ fun MarketScreen(
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                when (val cryptos = vm.getCryptoInfo(onError)) {
-                    null -> {} //TODO
-                    else -> items(cryptos) {
+                when (vm.uiState.cryptos) {
+                    else -> items(vm.uiState.cryptos) {
                         CryptoInfoCard(it, Modifier.fillMaxWidth(0.90f))
                     }
                 }
@@ -91,6 +90,7 @@ fun MarketScreenPreview() {
     val vm = viewModel<MarketViewModel>(factory = viewModelFactory {
         initializer { MarketViewModel(TestCryptoRepository()) }
     })
+    vm.getCryptoInfo({})
     MarketScreen(
         {}, {}, {}, vm, Modifier.fillMaxSize()
     )
