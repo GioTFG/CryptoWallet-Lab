@@ -49,41 +49,45 @@ fun LoadingBox(
 }
 
 @Composable
-fun ScreenTopBar( //TODO Implementa tasto back
+fun ScreenTopBar(
     labelText: String,
-    buttonText: String,
-    onButtonClick: () -> Unit,
+    buttonText: String?,
+    onButtonClick: (() -> Unit)?,
     onBackClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
     Row(
         modifier = modifier
-            .background(color = MaterialTheme.colorScheme.surfaceContainer)
+            .background(color = MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBackClick != null)
             Button(onBackClick) {
-                Text("←", textAlign = TextAlign.Center, style = Typography.titleMedium,
+                Text(
+                    "←", textAlign = TextAlign.Center, style = Typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
         Text(labelText, style = Typography.titleLarge, fontWeight = FontWeight.Bold)
-        Button(
-            onClick = onButtonClick,
-        ) { Text(buttonText) }
+        if (onButtonClick != null || buttonText != null)
+            Button(
+                onClick = onButtonClick ?: {},
+            ) { Text(buttonText ?: "") }
     }
 }
 
 @Composable
 fun CryptoInfoCard(
     crypto: Crypto,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
     Card(
         modifier = modifier
-            .padding(5.dp)
+            .padding(5.dp),
+        onClick = onClick ?: {}
     ) {
         Row(
             Modifier

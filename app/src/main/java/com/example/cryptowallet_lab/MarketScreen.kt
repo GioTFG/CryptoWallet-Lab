@@ -78,7 +78,10 @@ fun MarketScreen(
             ) {
                 when (vm.uiState.cryptos) {
                     else -> items(vm.uiState.cryptos) {
-                        CryptoInfoCard(it, Modifier.fillMaxWidth(0.90f))
+                        CryptoInfoCard(it,
+                            Modifier.fillMaxWidth(0.90f),
+                            onClick = { onCryptoClick(it) }
+                        )
                     }
                 }
             }

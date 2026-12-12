@@ -11,6 +11,8 @@ data class GeneralUiState(
     val username: String? = null,
     val token: String? = null,
 
+    val selectedCrypto: Crypto? = null,
+
     val screen: Screen = Screen.LOGIN,
     val errorMessage: String? = null,
 )
@@ -54,13 +56,21 @@ class GeneralViewModel : ViewModel() {
         )
     }
 
+    fun onCryptoClick(crypto: Crypto, vmCallback: (Crypto) -> Unit) {
+        uiState = uiState.copy(
+            screen = Screen.CRYPTO_DETAILS,
+            selectedCrypto = crypto,
+        )
+        vmCallback(crypto)
+    }
+
     fun onGoBack() {
         when (uiState.screen) {
             Screen.LOGIN -> {}
             Screen.WALLET -> resetUiState()
             Screen.MARKET -> uiState = uiState.copy(screen = Screen.WALLET)
             Screen.ERROR -> onErrorRead()
-            Screen.CRYPTO_DETAILS -> uiState = uiState.copy(screen = Screen.MARKET)
+            Screen.CRYPTO_DETAILS -> uiState = uiState.copy(screen = Screen.MARKET, selectedCrypto = null)
         }
     }
 }

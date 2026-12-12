@@ -98,6 +98,10 @@ fun CryptoWalletApp(
         factory = viewModelFactory { initializer { MarketViewModel(repo = repo) } }
     )
 
+    val cryptoDetailViewModel = viewModel<CryptoDetailViewModel>(
+        factory = viewModelFactory { initializer { CryptoDetailViewModel(repo = repo) } }
+    )
+
     Box(modifier = modifier) {
         when (vm.uiState.screen) {
             Screen.LOGIN -> {
@@ -131,7 +135,10 @@ fun CryptoWalletApp(
                         onLogoutClick = vm::onLogout,
                         onMarketClick = {
                             marketViewModel.getCryptoInfo { e ->
-                                vm.onConnectionError("Connection lost.", errorScreenViewModel::onErrorChange)
+                                vm.onConnectionError(
+                                    "Connection lost.",
+                                    errorScreenViewModel::onErrorChange
+                                )
                             }
                             vm.onGoMarket()
                         },
@@ -153,7 +160,16 @@ fun CryptoWalletApp(
                 Column(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
-                ) { Text("WIP: Schermo crypto details") }
+                ) {
+                    val selectedCrypto = vm.uiState.selectedCrypto
+                    if (selectedCrypto != null)
+                        CryptoDetailScreen(
+                            selectedCrypto.symbol,
+                            vm::onGoBack,
+                            vm = cryptoDetailViewModel,
+                            modifier = Modifier
+                        )
+                }
             }
 
             Screen.MARKET -> {
@@ -164,7 +180,22 @@ fun CryptoWalletApp(
                 ) {
                     MarketScreen(
                         onBackClick = vm::onGoBack,
-                        onCryptoClick = {},
+                        onCryptoClick = { crypto ->
+                            vm.onCryptoClick(
+                                crypto,
+                                vmCallback = {
+                                    cryptoDetailViewModel.getCrypto(
+                                        crypto.symbol,
+                                        { errorMessage ->
+                                            vm.onConnectionError(
+                                                errorMessage,
+                                                errorScreenViewModel::onErrorChange
+                                            )
+                                        }
+                                    )
+                                }
+                            )
+                        },
                         onError = { errorMessage ->
                             vm.onConnectionError(errorMessage, errorScreenViewModel::onErrorChange)
                         },
