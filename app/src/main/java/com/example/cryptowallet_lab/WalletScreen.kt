@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,6 +29,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.cryptowallet_lab.ui.theme.CryptoWalletLabTheme
 import com.example.cryptowallet_lab.ui.theme.Typography
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
@@ -35,8 +37,6 @@ import java.io.IOException
 
 //TODO: Cambia stato per fare enum class
 data class WalletUiState(
-    val username: String? = null,
-    val token: String? = null,
     val loading: Boolean = false,
     val wallet: Wallet? = null,
     val errorMessage: String? = null,
@@ -83,13 +83,24 @@ class WalletViewModel(
             }
         }
     }
+
+    fun onMarketClick(token: String) {
+
+    }
+
+    fun onLogoutClick(token: String, callback: () -> Unit) {
+        uiState = WalletUiState()
+        callback()
+    }
 }
 
 @Composable
 fun WalletScreen(
     token: String,
-    modifier: Modifier,
     vm: WalletViewModel,
+    onLogoutClick: () -> Unit,
+    onMarketClick: (token: String) -> Unit,
+    modifier: Modifier,
 ) {
     Column(
         modifier,
@@ -104,25 +115,17 @@ fun WalletScreen(
             }
 
             false -> {
-                Row(
-                    modifier = Modifier.weight(0.3f).background(color = MaterialTheme.colorScheme.onPrimaryContainer),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        "Your wallet",
-                        style = Typography.titleLarge,
-//            color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(0.3f)
-                    )
-                    Button(
-                        onClick = { vm.getWallet(token) },
-                    ) { Text("Refresh") }
-                }
+                WalletScreenTopBar(
+                    onLogoutClick,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Spacer(Modifier.weight(0.2f))
-                Card (modifier = Modifier
-                    .weight(1f)
-                    .fillMaxSize()) {
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(15.dp)
+                        .fillMaxSize()
+                ) {
                     Column(
                         modifier = modifier.padding(10.dp),
                     ) {
@@ -143,19 +146,57 @@ fun WalletScreen(
                 LazyColumn(
                     verticalArrangement = Arrangement.Top,
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(4f)
+                    modifier = Modifier
+                        .weight(3.5f)
+                        .padding(horizontal = 15.dp)
                 ) {
                     when {
                         vm.uiState.wallet == null -> {}
                         vm.uiState.wallet!!.holdings.isEmpty() ->
                             item { EmptyWalletMessage(Modifier.fillParentMaxSize()) }
+
                         else -> item {
                             for (h in vm.uiState.wallet!!.holdings)
                                 HoldingCard(h)
                         }
                     }
                 }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(0.5f)
+                        .weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    Button(
+                        onClick = { onMarketClick(token) }
+                    ) { Text("Market") }
+                    Button(
+                        onClick = { vm.getWallet(token) }
+                    ) { Text("Refresh") }
+                }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun WalletScreenPreview() {
+    val vm = viewModel<WalletViewModel>(factory = viewModelFactory {
+        initializer {
+            WalletViewModel(
+                repo = TestCryptoRepository(),
+                onSuccess = { _ -> },
+                onFailure = { _ -> },
+            )
+        }
+    })
+
+    vm.getWallet("ciao")
+    CryptoWalletLabTheme() {
+        WalletScreen(
+            "ciao", vm, {}, {}, Modifier,
+        )
     }
 }

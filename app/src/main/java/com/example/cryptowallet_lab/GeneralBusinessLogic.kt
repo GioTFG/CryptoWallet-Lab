@@ -15,7 +15,7 @@ data class GeneralUiState(
     val errorMessage: String? = null,
 )
 
-class GeneralViewModel: ViewModel() {
+class GeneralViewModel : ViewModel() {
     var uiState: GeneralUiState by mutableStateOf(GeneralUiState())
         private set
 
@@ -37,10 +37,15 @@ class GeneralViewModel: ViewModel() {
     }
 
     fun onErrorRead() {
-        uiState = uiState.copy(
-            errorMessage = null,
-            screen = Screen.LOGIN,
-        )
+        resetUiState()
+    }
+
+    fun onLogout() {
+        resetUiState()
+    }
+
+    fun resetUiState() {
+        uiState = GeneralUiState()
     }
 }
 

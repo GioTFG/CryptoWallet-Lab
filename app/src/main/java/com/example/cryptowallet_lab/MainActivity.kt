@@ -122,6 +122,8 @@ fun CryptoWalletApp(
                     WalletScreen(
                         token = token,
                         vm = walletScreenViewModel,
+                        onLogoutClick = vm::onLogout,
+                        onMarketClick = {},
                         modifier = Modifier
 //                            .align(Alignment.Center)
                             .fillMaxSize(),
