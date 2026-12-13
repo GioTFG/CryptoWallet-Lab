@@ -1,5 +1,7 @@
 package com.example.cryptowallet_lab
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -102,6 +105,8 @@ fun CryptoDetailScreen(
         Alignment.CenterHorizontally,
     ) {
         val errMess = vm.uiState.errorMessage
+        val context = LocalContext.current
+
         when {
             vm.uiState.loading ->
                 LoadingBox(Modifier.fillMaxSize(), "Loading crypto information...")
@@ -197,7 +202,13 @@ fun CryptoDetailScreen(
                             .wrapContentHeight(),
                     ) { Text("Refresh") }
                     Button(
-                        onClick = {}, //TODO: Aprire link
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(crypto.infoUrl),
+                            )
+                            context.startActivity(intent)
+                        }, //TODO: Aprire link
                         colors = ButtonColors(
                             MaterialTheme.colorScheme.secondaryContainer,
                             MaterialTheme.colorScheme.primary,
