@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
 
-//TODO: Cambia stato per fare enum class
 data class WalletUiState(
     val loading: Boolean = false,
     val wallet: Wallet? = null,

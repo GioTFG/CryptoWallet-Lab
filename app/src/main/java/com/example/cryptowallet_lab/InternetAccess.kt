@@ -34,6 +34,7 @@ object InternetAccess {
     private const val BASE_URL = "http://127.0.0.1:5000/" // Funziona perché ho fatto port forwarding con
                                                           // adb reverse tcp:5000 tcp:5000
                                                           // dato che con 10.0.2.2 non andava
+                                                          // Neanche con targetSdk=36
                                                           // Per tornare a condizioni di prima
                                                           // adb reverse --remove tcp:5000
     private val moshi = Moshi.Builder().build()

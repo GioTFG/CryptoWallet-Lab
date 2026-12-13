@@ -168,7 +168,7 @@ fun CryptoDetailScreen(
                         style = Typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         color = when {
-                            crypto.changePercent > 0 -> Color(255, 50, 50)
+                            crypto.changePercent <= 0 -> Color(255, 50, 50)
                             else -> Color(20, 200, 20)
                         }
                     )
