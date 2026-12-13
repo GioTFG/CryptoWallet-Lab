@@ -208,7 +208,7 @@ fun CryptoDetailScreen(
                                 Uri.parse(crypto.infoUrl),
                             )
                             context.startActivity(intent)
-                        }, //TODO: Aprire link
+                        },
                         colors = ButtonColors(
                             MaterialTheme.colorScheme.secondaryContainer,
                             MaterialTheme.colorScheme.primary,
